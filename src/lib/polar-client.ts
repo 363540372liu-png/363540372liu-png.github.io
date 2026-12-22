@@ -78,7 +78,8 @@ export function returnPath(path: string | null) {
     const relative = stripBase(path);
     if (
       /^\/posts\/(?!\/)[^?#]+\/$/.test(relative) ||
-      relative === "/admin/comments/"
+      relative === "/admin/comments/" ||
+      relative === "/admin/write/"
     ) {
       const target = new URL(path, location.origin);
       if (target.origin === location.origin && target.pathname === path)

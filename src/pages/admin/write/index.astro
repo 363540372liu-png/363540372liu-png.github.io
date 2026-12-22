@@ -1,0 +1,201 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import PolarLogin from "@/components/interactions/PolarLogin.astro";
+import RegionGlyph from "@/components/RegionGlyph.astro";
+import { getCollection } from "astro:content";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { regions } from "@/data/regions";
+import "@/styles/interactions.css";
+import "@/styles/reading.css";
+import "@/styles/notebook.css";
+const posts = getSortedPosts(await getCollection("posts"));
+const tags = [...new Set(posts.flatMap(post => post.data.tags))];
+const demo = import.meta.env.PUBLIC_POLAR_NOTEBOOK_DEMO === "true";
+---
+
+<Layout title="科考手记 | Polar Explorer" sensitivePage>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <Header />
+  <main id="main-content" class="notebook" data-pagefind-ignore>
+    <polar-notebook data-demo={demo ? "true" : "false"}>
+      <section data-gate>
+        <div class="nb-seal"><RegionGlyph id="station-1810" /></div>
+        <h1>科考手记</h1>
+        <p data-access role="status">正在确认写作权限……</p>
+        <div class="nb-row">
+          <button data-enter hidden>登录</button>
+          <button data-switch hidden>退出登录</button>
+          {
+            demo && (
+              <button data-trial class="nb-primary">
+                在此浏览器试写
+              </button>
+            )
+          }
+        </div>
+        <PolarLogin writing />
+      </section>
+      <section data-workspace hidden>
+        <div class="nb-top nb-row">
+          <button data-shelf>我的手稿</button>
+          <button data-new>写下记录</button>
+          <span class="nb-space"></span>
+          <span data-mode></span>
+          <button data-exit>退出登录</button>
+        </div>
+        <div data-library hidden>
+          <h1>我的手稿</h1>
+          <div class="nb-row nb-filters">
+            <button data-filter="draft">草稿</button>
+            <button data-filter="idea">灵感速记</button>
+            <button data-filter="private">私人记录</button>
+            <button data-filter="published">已发布</button>
+            <button data-filter="trash">回收站</button>
+          </div>
+          <ul data-list></ul>
+          <div data-existing hidden>
+            <h2>博客文章</h2>
+            <ul>
+              {
+                posts
+                  .filter(post => post.filePath?.endsWith(".md"))
+                  .map(post => (
+                    <li>
+                      <button
+                        data-import={post.filePath?.replace(
+                          /^src\/content\/posts\//,
+                          ""
+                        )}
+                      >
+                        {post.data.title}
+                      </button>
+                      <time>
+                        {post.data.pubDatetime.toISOString().slice(0, 10)}
+                      </time>
+                    </li>
+                  ))
+              }
+            </ul>
+          </div>
+        </div>
+        <div data-sheet hidden>
+          <div class="nb-row nb-meta">
+            <div class="nb-glyph">
+              {
+                regions.map(region => (
+                  <span data-glyph={region.id} hidden>
+                    <RegionGlyph id={region.id} />
+                  </span>
+                ))
+              }
+            </div>
+            <select data-region aria-label="探索区域"
+              >{
+                regions.map(region => (
+                  <option value={region.id}>{region.name}</option>
+                ))
+              }</select
+            >
+            <select data-kind aria-label="记录类型"
+              ><option value="draft">文章草稿</option><option value="idea"
+                >灵感速记</option
+              ><option value="private">私人记录</option></select
+            >
+            <span class="nb-space"></span>
+            <button data-focus>专注</button>
+            <button data-preview>预览</button>
+            <button data-publish class="nb-primary">发布</button>
+          </div>
+          <textarea
+            data-title
+            rows="1"
+            maxlength="160"
+            placeholder="标题"
+            aria-label="文章标题"></textarea>
+          <div class="nb-row nb-byline">
+            <time data-date></time><span data-count></span>
+            <button data-details aria-expanded="false">标签与摘要</button>
+          </div>
+          <div data-fields hidden>
+            <label
+              >标签<input
+                data-tags
+                maxlength="240"
+                list="nb-tags"
+                placeholder="用逗号分隔多个标签"
+              /></label
+            >
+            <datalist id="nb-tags"
+              >{tags.map(tag => <option value={tag} />)}</datalist
+            >
+            <div class="nb-row">
+              {
+                tags
+                  .slice(0, 12)
+                  .map(tag => <button data-tag={tag}>#{tag}</button>)
+              }
+            </div>
+            <label
+              >摘要<textarea
+                data-description
+                rows="2"
+                maxlength="400"
+                placeholder="留空时从正文生成"></textarea></label
+            >
+          </div>
+          <div
+            class="nb-row nb-bar"
+            role="group"
+            aria-label="排版工具"
+            data-tools
+          >
+          </div>
+          <div
+            class="nb-floating"
+            data-selection
+            hidden
+            role="group"
+            aria-label="选中文字排版"
+          >
+          </div>
+          <input
+            hidden
+            data-file
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+          />
+          <div class="reading-page nb-page">
+            <div data-editor></div>
+            <textarea data-source rows="16" aria-label="Markdown 源码" hidden
+            ></textarea>
+          </div>
+          <div class="nb-footer nb-row">
+            <span data-saved role="status"></span>
+            <span class="nb-space"></span>
+            <button data-save>保存</button>
+            <button data-history>历史版本</button>
+            <button data-export>导出 Markdown</button>
+            <button data-withdraw hidden>撤回文章</button>
+            <button data-trash>移入回收站</button>
+          </div>
+        </div>
+        <p data-message role="alert"></p>
+        <dialog data-dialog aria-labelledby="nb-dialog-title">
+          <h2 id="nb-dialog-title"></h2>
+          <div data-body></div>
+          <div class="nb-row">
+            <button data-close>取消</button><button
+              class="nb-primary"
+              data-confirm>确定</button
+            >
+          </div>
+        </dialog>
+      </section>
+    </polar-notebook>
+  </main>
+</Layout>
+<script>
+  import "@/scripts/notebook/access";
+</script>

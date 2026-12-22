@@ -23,6 +23,7 @@ const segments = stripLocale(stripBase(Astro.url.pathname), locale)
   .filter(Boolean);
 const region = regions.find(item => item.id === segments[1]);
 const sections: Record<string, string> = {
+  admin: segments[1] === "write" ? "科考手记" : "观测审核",
   posts: "文章",
   projects: "项目",
   about: "关于我",
@@ -158,6 +159,15 @@ const isActive = (path: string) =>
           )
         }
       </nav>
+      <nav class="index-pages" aria-label="站长工具" data-writer-nav>
+        <a href="/admin/write/" data-astro-reload data-writer-login>站长登录</a>
+        <a href="/admin/write/#new" data-astro-reload hidden data-writer-link
+          >写下记录</a
+        >
+        <a href="/admin/write/#shelf" data-astro-reload hidden data-writer-link
+          >我的手稿</a
+        >
+      </nav>
       <button type="button" class="index-close" data-close-index
         >收起索引 <span aria-hidden="true">×</span></button
       >
@@ -207,12 +217,33 @@ const isActive = (path: string) =>
   }
 </header>
 <script>
+  import { configured, watchSession, rpc } from "@/lib/polar-client";
   let cleanup: (() => void) | undefined;
   function setupFolio() {
     cleanup?.();
     const controller = new AbortController();
     const { signal } = controller;
     const index = document.querySelector<HTMLDetailsElement>(".folio-index");
+    const nav = index?.querySelector<HTMLElement>("[data-writer-nav]");
+    if (nav && configured) {
+      let request = 0;
+      watchSession(signal, async session => {
+        const own = ++request;
+        const show = (allowed: boolean) => {
+          nav
+            .querySelectorAll<HTMLElement>("[data-writer-link]")
+            .forEach(link => (link.hidden = !allowed));
+          nav.querySelector<HTMLElement>("[data-writer-login]")!.hidden =
+            !!session;
+        };
+        show(false);
+        if (!session) return;
+        const allowed = await rpc<boolean>("polar_can_write", {}, signal).catch(
+          () => false
+        );
+        if (!signal.aborted && own === request) show(allowed);
+      });
+    }
     const toggle = index?.querySelector<HTMLElement>("summary");
     const homeSections = Array.from(
       document.querySelectorAll<HTMLElement>("[data-home-section]")
