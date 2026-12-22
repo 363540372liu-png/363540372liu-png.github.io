@@ -23,11 +23,24 @@
     "@astrojs/sitemap": "^3.7.3",
     "@supabase/supabase-js": "^2.119.0",
     "@tailwindcss/vite": "^4.3.2",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-image": "^3.35.3",
+    "@tiptap/extension-mathematics": "^3.35.3",
+    "@tiptap/extension-placeholder": "^3.35.3",
+    "@tiptap/extension-table": "^3.35.3",
+    "@tiptap/markdown": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "astro": "^7.0.3",
     "dayjs": "^1.11.21",
+    "idb-keyval": "^6.3.0",
+    "katex": "^0.18.10",
     "lodash.kebabcase": "^4.1.1",
+    "lucide": "^1.94.0",
     "rehype-callouts": "^2.2.0",
+    "rehype-katex": "^7.0.1",
     "remark-collapse": "^0.1.2",
+    "remark-math": "^6.0.0",
     "remark-toc": "^9.0.0",
     "satori": "^0.26.0",
     "sharp": "^0.35.2",
@@ -48,6 +61,7 @@
     "prettier": "3.9.3",
     "prettier-plugin-astro": "0.14.1",
     "prettier-plugin-tailwindcss": "^0.8.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "yaml": "2.9.1"
   }
 }

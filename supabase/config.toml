@@ -5,3 +5,7 @@ verify_jwt = false
 
 [functions.polar-catalog]
 verify_jwt = false
+
+[functions.polar-publish]
+# The handler checks the access token with Auth and the writer RPC.
+verify_jwt = false

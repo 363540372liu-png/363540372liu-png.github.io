@@ -669,3 +669,12 @@ html:has(.polar-home) {
     transition: none;
   }
 }
+
+[data-writer-nav] a[hidden],
+[data-writer-nav]:not(:has(a:not([hidden]))) {
+  display: none;
+}
+.folio-index-sheet [data-writer-nav] {
+  margin-top: 6px;
+  color: var(--folio-mark);
+}
